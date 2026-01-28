@@ -530,6 +530,12 @@ class AzureDownloader(CloudDownloader):
 
         if 'AZURE_ACCOUNT_ACCESS_KEY' in os.environ:
             self.credential = os.environ['AZURE_ACCOUNT_ACCESS_KEY']
+        elif 'AZURE_STORAGE_SAS_TOKEN' in os.environ:
+            from azure.core.credentials import AzureSasCredential
+            try: 
+                self.credential = AzureSasCredential(os.environ['AZURE_STORAGE_SAS_TOKEN'])
+            except Exception as e:
+                raise e
         else:
             try:
                 from azure.identity import (AzureCliCredential, ChainedTokenCredential,
