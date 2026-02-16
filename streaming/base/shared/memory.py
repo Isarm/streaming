@@ -38,8 +38,15 @@ class SharedMemory:
         try:
             if create is True:
                 # Creates a new shared memory block
-                shm = BuiltinSharedMemory(name, create, size)
-                self.created_shms.append(shm)
+                try:
+                    shm = BuiltinSharedMemory(name, create, size)
+                    self.created_shms.append(shm)
+                except FileExistsError:
+                    sleep(TICK)
+                    resource_tracker.register = self.fix_register
+                    # Attaches to an existing shared memory block
+                    shm = BuiltinSharedMemory(name, False, size)
+                    self.opened_shms.append(shm)
             elif create is False:
                 # Avoid tracking shared memory resources in a process who attaches to an existing
                 # shared memory block because the process who created the shared memory is
